@@ -182,6 +182,7 @@ body{font-family:'Microsoft JhengHei','微軟正黑體',Arial,sans-serif;backgro
 .mg-N{background:#f3e5f5;color:#6a1b9a;font-weight:700;}
 .mg-D12,.mg-N12{background:#ffe0b2;color:#e65100;font-weight:700;box-shadow:inset 0 0 0 1px #f9a825;}
 .mg-H{background:#eceff1;color:#37474f;font-weight:700;box-shadow:inset 0 0 0 1px #78909c;}
+.mg-X{background:#e0f2f1;color:#00695c;font-weight:700;box-shadow:inset 0 0 0 1px #26a69a;font-size:10px;letter-spacing:-.3px;}
 /* ===== 工作總表：格內顯示位置代號，底色區分 D/E/N/H/特班/OFF ===== */
 .wk-legend{display:inline-block;padding:2px 9px;border:1px solid #ccc;border-radius:10px;font-size:11px;font-weight:700;color:#333;line-height:1.5;}
 .wk-hint{font-size:11px;color:#78909c;margin-left:auto;}
@@ -215,6 +216,7 @@ body{font-family:'Microsoft JhengHei','微軟正黑體',Arial,sans-serif;backgro
 .wk-N{background:#e2c9f0;color:#4a148c;}
 .wk-H{background:#cfd8dc;color:#263238;}
 .wk-S{background:#ffc27a;color:#8a3b00;}
+#work-table td.wk.wk-X{background:#b2dfdb;color:#004d40;font-size:9px;letter-spacing:-.3px;}
 .wk-OFF{background:#f4f6f7;color:#b8bec2;font-weight:400;}
 .wk-NA{background:#d5d8da;color:#8e9799;}
 /* 假日欄位：表頭紅底 ＋ 欄位左右紅細線形成整條色帶。
@@ -420,6 +422,7 @@ body{font-family:'Microsoft JhengHei','微軟正黑體',Arial,sans-serif;backgro
       <span class="wk-legend wk-legend-btn" style="background:#e2c9f0;border-color:#8e24aa" onclick="wkHiShift('N')" title="點一下把所有 N(大夜) 格子亮起來，再點取消">N 大夜</span>
       <span class="wk-legend wk-legend-btn" style="background:#cfd8dc;border-color:#607d8b" onclick="wkHiShift('H')" title="點一下把所有 H(行政) 格子亮起來，再點取消">H 行政</span>
       <span class="wk-legend wk-legend-btn" style="background:#ffc27a;border-color:#ef6c00" onclick="wkHiShift('S')" title="點一下把所有 D12/N12 格子亮起來，再點取消">D12/N12</span>
+      <span class="wk-legend wk-legend-btn" style="background:#b2dfdb;border-color:#26a69a" onclick="wkHiShift('X')" title="點一下把所有自訂時段班(如 12-20)格子亮起來，再點取消">自訂時段</span>
       <span class="wk-legend wk-legend-btn" style="background:#f1f3f4;border-color:#bdbdbd" onclick="wkHiShift('OFF')" title="點一下把所有 OFF(休假) 格子亮起來，再點取消">OFF 休假</span>
       <button data-pwa-hide style="margin-left:auto;padding:5px 14px;border:1px solid #0d5c4a;border-radius:6px;background:#0d5c4a;color:#fff;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap" onclick="tidyRoles()" title="只重新對應同一天、同一班別內部的位置(A1／檢／A2／B／A3)，讓每個人連續上班期間盡量待在同一個位置。完全不會更改上班人員——誰哪天上什麼班、班數、休假天數、假日班數全部不變。按錯可用排班表的「↩ 還原」復原。">🎯 位置優化</button>
     </div>
@@ -543,7 +546,7 @@ body{font-family:'Microsoft JhengHei','微軟正黑體',Arial,sans-serif;backgro
       <table id="stats-table">
         <thead>
           <tr>
-            <th>護理師</th><th>D班數</th><th>E班數</th><th>N班數</th><th title="12小時特班 D12+N12 合計天數">D12/N12</th><th title="行政班(H)天數">H班數</th><th title="D/E/N 一般班 + H行政班 的合計天數">總班數</th><th>總時數</th><th title="當月擔任組長(A1)的天數">A1天數</th>
+            <th>護理師</th><th>D班數</th><th>E班數</th><th>N班數</th><th title="12小時特班 D12+N12，加上自訂時段班(如 12-20)的合計天數">D12/N12<br>自訂</th><th title="行政班(H)天數">H班數</th><th title="D/E/N 一般班 + H行政班 的合計天數">總班數</th><th>總時數</th><th title="當月擔任組長(A1)的天數">A1天數</th>
             <th>假日班數</th><th>轉班次</th><th>最長連班</th>
           </tr>
         </thead>
@@ -583,7 +586,7 @@ body{font-family:'Microsoft JhengHei','微軟正黑體',Arial,sans-serif;backgro
       <h3 class="help-h3">🗂 一、月班總表</h3>
       <ul class="help-ul">
         <li>整月一覽表：橫列為護理師、直欄為日期，格子顯示當天班別（D／E／N），假日欄位以不同底色標示。</li>
-        <li><b>手動指派班別</b>：直接在格子輸入 <code>D</code>／<code>E</code>／<code>N</code>；留空代表 OFF。輸入 <code>D12</code>／<code>N12</code> 指派 12 小時特班（08:00-20:00／20:00-08:00）；輸入 <code>H</code> 指派<b>行政班</b>（08:00-16:00、8小時、照常算時數）。D12／N12／H 皆為手動排列、不參與自動排班。</li>
+        <li><b>手動指派班別</b>：直接在格子輸入 <code>D</code>／<code>E</code>／<code>N</code>；留空代表 OFF。輸入 <code>D12</code>／<code>N12</code> 指派 12 小時特班（08:00-20:00／20:00-08:00）；輸入 <code>H</code> 指派<b>行政班</b>（08:00-16:00、8小時、照常算時數）。D12／N12／H 皆為手動排列、不參與自動排班。<br>輸入<b>時間</b>如 <code>8-20</code>、<code>12-20</code>、<code>20-08</code> 指派<b>自訂時段班</b>（同樣手動排列、不參與自動排班；時數照時間算，結束早於開始＝跨到隔天，06:00 以前開始的算當晚深夜）。日期編輯視窗的「自訂時段」區塊也可以選人填時間。</li>
         <li><b>行政班/特班與休假公平</b>：H 行政班（及 D12／N12 特班）不計入「總班數」（另以「+N行」顯示），但算「有上班的一天」，所以會減少放假數。<b>自動排班會把這些天當工作日，讓有 H 的人少排幾天一般班來補償，使每個人的總休假天數維持公平</b>（想公平生效，請在「自動排班之前」先把 H 排好）。</li>
         <li><b>批修時數</b>：輸入「班別＋時數」如 <code>D2</code>、<code>E0</code>，代表指派該班別但當天實際只上 2 小時／0 小時（用於部分請假被批修）。時數 0～7.5、以 0.5 為間隔。要還原時數，只要重新輸入班別本身（如 <code>E</code>）即可清除。</li>
         <li><b>手動鎖定</b>：<b>雙擊</b>格子可鎖定／解除鎖定該格（出現 ✋ 圖示）。鎖定後自動排班不會更動這一格。手動輸入或刪除班別本身不會鎖定，只有雙擊才會。</li>
@@ -649,7 +652,7 @@ body{font-family:'Microsoft JhengHei','微軟正黑體',Arial,sans-serif;backgro
         <li><b>資深多放假、資淺少放假</b>：整體上讓資深人員放假較多、資淺較少；同為資深時，大夜（N）放假優先。<b>放假最少（上最多班）的人一定是資淺，絕不會是資深</b>——這是最優先確保的原則。</li>
         <li><b>月底連班盡量不要太長（非強制）</b>：接近月底時，會盡量避免把某人的連續上班拉得太長。</li>
         <li><b>位置連貫（非強制，但會盡力做到）</b>：自動排班的最後一步會在<b>完全不更動誰哪天上什麼班</b>的前提下，把同一天、同一班別內部的「人↔位置」重新對應，讓每個人<b>連續上班的期間待在同一個位置</b>，休假回來後也盡量回到原本的位置，避免 檢→A1→A2→B 這種天天換位置的排法。因為只在同一天同班別內部互換位置，<b>班數／休假天數／連班上限／休息時數／年資原則等統計完全不受影響</b>；階級資格與「位置優先」設定仍是硬性限制，預班與位置鎖定的格子一律不動。</li>
-        <li><b>特殊班（D12／N12）與行政班（H）</b>：皆為手動排列、不參與自動排班。D12／N12 為 12 小時班且與一般 D／E／N 互斥；H 為 8 小時行政班。</li>
+        <li><b>特殊班（D12／N12）與行政班（H）</b>：皆為手動排列、不參與自動排班。D12／N12 為 12 小時班且與一般 D／E／N 互斥；H 為 8 小時行政班。<b>自訂時段班</b>（自己填時間，如 12-20）也是手動排列，不影響當天 D／E／N 的格數，算上班日、時數照實際時間計；自動排班會避開這天，並照實際上下班時間算休息時數。</li>
       </ol>
       <p class="help-note">※ 當人力結構特殊時（例如資深人數遠多於資淺），部分原則可能無法 100% 同時達成，系統會取最接近的排法並於排班後提示。</p>
     </div>
@@ -1108,7 +1111,7 @@ function resetNurseOrder(){
 // 月班總表點選日期篩選時，排序依「該日實際上的班別」(而非整月的當月班別)分組排列，
 // 因跨班別支援的人當天實際上的班可能跟他整月的當月班別不同，若仍照整月分組會讓
 // 同一天同班別的人排序看起來錯亂。順序：D→D12→E→N12→N，組內再依階級 L→T→A2→B。
-const SHIFT_SORT_ORDER={D:0,D12:1,E:2,N12:3,N:4};
+const SHIFT_SORT_ORDER={D:0,D12:1,X:1.5,E:2,N12:3,N:4};
 // 工作總表點日期時的排序：先班別(D→E→N)，同班別內再依實際位置 A1→檢→A2→A3→B→支。
 const WORK_POS_ORDER={組長:0,檢傷:1,重症:2,流動:3,留觀:4,支援:5};
 function sortRosterForWorkDate(list,dateStr){
@@ -1337,9 +1340,44 @@ const SPECIAL_SHIFTS=['D12','N12'];
 // H＝行政班：手動加入、上白班時段(08-16)8小時、照常算時數，但不佔一般D/E/N職缺、不參與自動排班。
 // MANUAL_SHIFTS＝所有「手動加入、不參與自動排班」的班別(12小時特班＋行政班)，
 // 供忙碌偵測/休息時數/顯示/時數計算等處統一辨識(核心自動排班迴圈仍只跑 SHIFTS)。
-const MANUAL_SHIFTS=['D12','N12','H'];
-const SHIFT_TIME={D:'08:00-16:00',E:'16:00-24:00',N:'00:00-08:00（次日）',D12:'08:00-20:00',N12:'20:00-08:00（次日）',H:'08:00-16:00（行政）'};
-function shiftRange(shift){
+// X＝自訂時段班(2026-12-10)：像醫師排班一樣自己填時間(例：8-20、12-20、20-08)。
+// 與 H/D12/N12 同屬手動班：不參與自動排班、算上班日、不影響當天 D/E/N 格數；
+// 自動排班會避開這天，休息時數依「實際填的時間」計算。
+// 資料：ds.X=[護理師id…]、ds.xt={護理師id:'12-20'}。
+const MANUAL_SHIFTS=['D12','N12','H','X'];
+const SHIFT_TIME={D:'08:00-16:00',E:'16:00-24:00',N:'00:00-08:00（次日）',D12:'08:00-20:00',N12:'20:00-08:00（次日）',H:'08:00-16:00（行政）',X:'自己填時間(如 8-20、12-20、20-08)'};
+// 自訂時間解析：接受 8-20、08-20、8:30-17、0800-2000、20~08、全形數字。
+// 以「單位的一天」解讀(同 N 班＝當晚 00-08)：06:00 以前開始的算當晚深夜(隔天凌晨)，
+// 結束時間不晚於開始時間＝跨到隔天。回傳 {s,e,hours,label}，s/e 為當天 0 點起算的小時數(可>24)。
+const CUSTOM_EARLY_HOUR=6;
+function parseCustomTime(raw){
+  if(raw==null) return null;
+  const t=String(raw).trim().replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0))
+    .replace(/：/g,':').replace(/[－—–~～〜到至]/g,'-').replace(/\s+/g,'');
+  const m=t.match(/^(\d{1,2})(?::?(\d{2}))?-(\d{1,2})(?::?(\d{2}))?$/);
+  if(!m) return null;
+  const sh=+m[1], sm=+(m[2]||0), eh=+m[3], em=+(m[4]||0);
+  if(sh>23||eh>24||sm>59||em>59||(eh===24&&em>0)) return null;
+  let s=sh*60+sm; if(sh<CUSTOM_EARLY_HOUR) s+=1440;
+  let e=eh*60+em; while(e<=s) e+=1440;
+  const mins=e-s; if(mins<=0||mins>1440) return null;
+  const p=n=>String(n).padStart(2,'0');
+  const label=`${p(sh)}${sm?':'+p(sm):''}-${p(eh)}${em?':'+p(em):''}`;
+  return {s:s/60,e:e/60,hours:mins/60,label};
+}
+// 某人某天的自訂時段(不是自訂時段班就回 null)。sched 可傳自動排班中的暫存班表，預設讀正式班表。
+function customTimeOf(dateStr,nurseId,sched){
+  const ds=(sched||state.schedule)[dateStr];
+  if(!ds||!(ds.X||[]).includes(nurseId)) return null;
+  return parseCustomTime(ds.xt&&ds.xt[nurseId]);
+}
+// 畫面／匯出顯示用班別代號：自訂時段班顯示時間(如 12-20)，其他照原代號。
+function shiftDisp(sh,nurseId,dateStr){
+  if(sh!=='X') return sh||'';
+  const ct=customTimeOf(dateStr,nurseId);
+  return ct?ct.label:'自訂';
+}
+function shiftRange(shift,date,nurseId,sched){
   switch(shift){
     case 'D': return {s:8,e:16};
     case 'E': return {s:16,e:24};
@@ -1347,10 +1385,11 @@ function shiftRange(shift){
     case 'D12': return {s:8,e:20};
     case 'N12': return {s:20,e:32};
     case 'H': return {s:8,e:16};
+    case 'X': { const ct=customTimeOf(date,nurseId,sched); return ct?{s:ct.s,e:ct.e}:{s:8,e:16}; }
   }
 }
-function getShiftStart(shift,date){ const{s}=shiftRange(shift); return s<24?{date,hour:s}:{date:addDays(date,1),hour:s-24}; }
-function getShiftEndTime(shift,date){ const{e}=shiftRange(shift); return e<=24?{date,hour:e}:{date:addDays(date,1),hour:e-24}; }
+function getShiftStart(shift,date,nurseId,sched){ const{s}=shiftRange(shift,date,nurseId,sched); return s<24?{date,hour:s}:{date:addDays(date,1),hour:s-24}; }
+function getShiftEndTime(shift,date,nurseId,sched){ const{e}=shiftRange(shift,date,nurseId,sched); return e<=24?{date,hour:e}:{date:addDays(date,1),hour:e-24}; }
 
 function ensureDay(dateStr){
   if(!state.schedule[dateStr]) state.schedule[dateStr]={};
@@ -1366,6 +1405,7 @@ function ensureDay(dateStr){
   if(!ds.D12) ds.D12=[];
   if(!ds.N12) ds.N12=[];
   if(!ds.H) ds.H=[];
+  if(!ds.X) ds.X=[];
   return ds;
 }
 function getRoles(dateStr,shift){
@@ -1424,15 +1464,15 @@ function isAssignedThatDay(nurseId,dateStr,sched){
 function restOK(nurseId,date,shift,sched){
   const last=getLastAssigned(nurseId,date,sched);
   if(last){
-    const end=getShiftEndTime(last.shift,last.date);
-    const start=getShiftStart(shift,date);
+    const end=getShiftEndTime(last.shift,last.date,nurseId,sched);
+    const start=getShiftStart(shift,date,nurseId,sched);
     const rest=hoursBetween(end.date,end.hour,start.date,start.hour);
     if(rest<state.minRestHours) return false;
   }
   const next=getNextAssigned(nurseId,date,sched);
   if(next){
-    const end=getShiftEndTime(shift,date);
-    const start=getShiftStart(next.shift,next.date);
+    const end=getShiftEndTime(shift,date,nurseId,sched);
+    const start=getShiftStart(next.shift,next.date,nurseId,sched);
     const rest=hoursBetween(end.date,end.hour,start.date,start.hour);
     if(rest<state.minRestHours) return false;
   }
@@ -3352,7 +3392,8 @@ function generateScheduleAttempt(y,m,dates){
     // 不可被自動排班的產生過程覆蓋或遺失；isAssignedThatDay等忙碌檢查會讀到這裡的資料，
     // 讓一般D/E/N的排班自動避開這些已佔用12小時班的人。
     newSched[d]={roles, D:Array(roles.D.length).fill(null), E:Array(roles.E.length).fill(null), N:Array(roles.N.length).fill(null),
-      D12:[...(existing.D12||[])], N12:[...(existing.N12||[])], H:[...(existing.H||[])]};
+      D12:[...(existing.D12||[])], N12:[...(existing.N12||[])], H:[...(existing.H||[])],
+      X:[...(existing.X||[])], xt:{...(existing.xt||{})}}; // 自訂時段班連同時間原樣帶入
   }
   const fullSched = new Proxy(newSched, {
     get(target, key, receiver){
@@ -3924,9 +3965,10 @@ function renderCalendar(){
     }
 
     // 手動加入的班別(D12/N12特班＋H行政班)：只有當天實際有人才顯示，不佔用空間干擾一般排班檢視。
-    const manualStyle={D12:{bd:'#f9a825',bg:'#fff3e0',fg:'#e65100',tag:'特'},N12:{bd:'#f9a825',bg:'#fff3e0',fg:'#e65100',tag:'特'},H:{bd:'#78909c',bg:'#eceff1',fg:'#37474f',tag:'H'}};
+    const manualStyle={D12:{bd:'#f9a825',bg:'#fff3e0',fg:'#e65100',tag:'特'},N12:{bd:'#f9a825',bg:'#fff3e0',fg:'#e65100',tag:'特'},H:{bd:'#78909c',bg:'#eceff1',fg:'#37474f',tag:'H'},X:{bd:'#26a69a',bg:'#e0f2f1',fg:'#00695c',tag:'自'}};
     for(const sh of MANUAL_SHIFTS){
-      const arr=ds[sh]||[];
+      // 自訂時段班依上班時間先後排列
+      const arr=sh==='X'?[...(ds.X||[])].sort((a,b)=>((customTimeOf(dateStr,a)||{s:99}).s)-((customTimeOf(dateStr,b)||{s:99}).s)):(ds[sh]||[]);
       if(!arr.length) continue;
       const stl=manualStyle[sh];
       const block=document.createElement('div');
@@ -3934,9 +3976,10 @@ function renderCalendar(){
       block.style.borderColor=stl.bd;
       const rows=arr.map(nid=>{
         const nu=state.doctors.find(x=>x.id===nid); if(!nu) return '';
-        return `<div class="role-row"><span class="role-abbr" style="background:${stl.bg};color:${stl.fg}">${stl.tag}</span><span class="role-name" style="background:${nu.color}22;border:1px solid ${nu.color}70;color:${nu.color}" title="${nu.name}">${nu.name}</span></div>`;
+        const tm=sh==='X'?shiftDisp('X',nid,dateStr):'';
+        return `<div class="role-row"><span class="role-abbr" style="background:${stl.bg};color:${stl.fg}">${stl.tag}</span><span class="role-name" style="background:${nu.color}22;border:1px solid ${nu.color}70;color:${nu.color}" title="${nu.name}${tm?' '+tm:''}">${tm?`<span style="font-size:10px;color:${stl.fg};margin-right:3px">${tm}</span>`:''}${nu.name}</span></div>`;
       }).join('');
-      block.innerHTML=`<div class="shift-block-hd"><span class="slot-tag" style="background:${stl.bg};color:${stl.fg};border:1px solid ${stl.bd}">${sh}</span><span class="shift-cnt">${arr.length}人</span></div><div class="role-grid">${rows}</div>`;
+      block.innerHTML=`<div class="shift-block-hd"><span class="slot-tag" style="background:${stl.bg};color:${stl.fg};border:1px solid ${stl.bd}">${sh==='X'?'自訂':sh}</span><span class="shift-cnt">${arr.length}人</span></div><div class="role-grid">${rows}</div>`;
       cell.appendChild(block);
     }
 
@@ -3985,6 +4028,7 @@ function openDayModal(dateStr){
     roles:{D:[...ds.roles.D],E:[...ds.roles.E],N:[...ds.roles.N]},
     D:[...ds.D], E:[...ds.E], N:[...ds.N],
     D12:[...ds.D12], N12:[...ds.N12], H:[...(ds.H||[])],
+    X:[...(ds.X||[])], Xt:(ds.X||[]).map(nid=>(ds.xt&&ds.xt[nid])||''), // 自訂時段：人與時間逐列對應
     lockedKeys:new Set((state.posLocks||[]).filter(l=>l.date===dateStr).map(l=>l.shift+'|'+l.nurseId)),
   };
   const[y,mo,d]=dateStr.split('-').map(Number);
@@ -4030,6 +4074,7 @@ function _renderDayDraft(){
     {shift:'D12',label:'D12 (12小時特班)',bd:'#f9a825',bg:'#fff3e0',fg:'#e65100',tag:'特'},
     {shift:'N12',label:'N12 (12小時特班)',bd:'#f9a825',bg:'#fff3e0',fg:'#e65100',tag:'特'},
     {shift:'H',label:'H (行政班)',bd:'#78909c',bg:'#eceff1',fg:'#37474f',tag:'H'},
+    {shift:'X',label:'自訂時段',bd:'#26a69a',bg:'#e0f2f1',fg:'#00695c',tag:'自'},
   ];
   for(const c of specialCfg){
     const arr=ds[c.shift]||[];
@@ -4044,7 +4089,8 @@ function _renderDayDraft(){
         state.doctors.filter(n=>n.type==='full'||n.id===nid).map(n=>
           `<option value="${n.id}"${n.id===nid?' selected':''}>${n.name}${n.type==='head'?'(管理)':n.type==='support'?'(支援)':''}</option>`
         ).join('');
-      html+=`<div class="day-slot-row"><span class="day-slot-role">${c.tag}${i+1}</span><select onchange="_draftSpecialSlot('${c.shift}',${i},this.value)">${opts}</select><button class="btn-sm btn-del" onclick="_draftRemoveSpecial('${c.shift}',${i})">✕</button></div>`;
+      const tIn=c.shift==='X'?`<input type="text" value="${escAttr((ds.Xt||[])[i]||'')}" placeholder="12-20" maxlength="11" style="width:74px;padding:4px 6px;border:1px solid #26a69a;border-radius:4px;text-align:center;font-weight:700;color:#00695c" title="上班時間，例如 8-20、12-20、20-08(結束早於開始＝跨到隔天)" onchange="_draftXTime(${i},this.value)">`:'';
+      html+=`<div class="day-slot-row"><span class="day-slot-role">${c.tag}${i+1}</span><select onchange="_draftSpecialSlot('${c.shift}',${i},this.value)">${opts}</select>${tIn}<button class="btn-sm btn-del" onclick="_draftRemoveSpecial('${c.shift}',${i})">✕</button></div>`;
     });
     html+=`</div>`;
   }
@@ -4112,21 +4158,40 @@ function _draftSpecialSlot(shift,idx,val){
 }
 function _draftAddSpecial(shift){
   _dayDraft[shift].push(null);
+  if(shift==='X') (_dayDraft.Xt=_dayDraft.Xt||[]).push('');
+  _renderDayDraft();
+}
+// 自訂時段：時間跟著那一列走(還沒選人也能先填)，按確認時才檢查格式。
+function _draftXTime(idx,val){
+  if(!_dayDraft.Xt) _dayDraft.Xt=[];
+  const ct=parseCustomTime(val);
+  _dayDraft.Xt[idx]=ct?ct.label:String(val||'').trim();
   _renderDayDraft();
 }
 function _draftRemoveSpecial(shift,idx){
   _dayDraft[shift].splice(idx,1);
+  if(shift==='X'&&_dayDraft.Xt) _dayDraft.Xt.splice(idx,1);
   _syncDraftExclusivity();
   _renderDayDraft();
 }
 function confirmDayModal(){
   if(!_dayDraftDate||!_dayDraft) return;
   if(isCurrentMonthLocked()){ showToast('🔒 本月已完成，班表無法修改','warn'); cancelDayModal(); return; } // 保底(視窗開著時才完成本月的情況)
+  // 自訂時段：有選人就一定要有看得懂的時間
+  {
+    const X=_dayDraft.X||[], Xt=_dayDraft.Xt||[];
+    for(let i=0;i<X.length;i++){
+      if(X[i]&&!parseCustomTime(Xt[i])){
+        showToast(`❌ ${getDocName(X[i])} 的自訂時段「${Xt[i]||'空白'}」看不懂，請填像 8-20、12-20、20-08 這樣的時間`,'warn');
+        return;
+      }
+    }
+  }
   // 「不能同時放假」為強制：先用草稿模擬這一天存檔後的結果，若有配對兩人都被排成休假就擋下。
   {
     const d=_dayDraftDate;
     const draftDay={D:_dayDraft.D,E:_dayDraft.E,N:_dayDraft.N,
-      D12:(_dayDraft.D12||[]).filter(Boolean),N12:(_dayDraft.N12||[]).filter(Boolean),H:(_dayDraft.H||[]).filter(Boolean)};
+      D12:(_dayDraft.D12||[]).filter(Boolean),N12:(_dayDraft.N12||[]).filter(Boolean),H:(_dayDraft.H||[]).filter(Boolean),X:(_dayDraft.X||[]).filter(Boolean)};
     const sim={...state.schedule,[d]:draftDay};
     const bad=[];
     const forced=forcedPairRule();
@@ -4148,6 +4213,11 @@ function confirmDayModal(){
   ds.D=[..._dayDraft.D]; ds.E=[..._dayDraft.E]; ds.N=[..._dayDraft.N];
   ds.D12=_dayDraft.D12.filter(Boolean); ds.N12=_dayDraft.N12.filter(Boolean);
   ds.H=(_dayDraft.H||[]).filter(Boolean);
+  ds.X=[]; ds.xt={};
+  (_dayDraft.X||[]).forEach((nid,i)=>{
+    if(!nid||ds.X.includes(nid)) return;
+    ds.X.push(nid); ds.xt[nid]=parseCustomTime((_dayDraft.Xt||[])[i]).label;
+  });
   const savedDate=_dayDraftDate;
   // 位置鎖定：以當前草稿重建這一天的 posLocks(只保留仍在該班別、格內確有此人的鎖定)。
   state.posLocks=(state.posLocks||[]).filter(l=>l.date!==savedDate);
@@ -5042,10 +5112,10 @@ function renderLaborLawCheck(){
       if(!sh||gapFlagged) continue;
       const nxt=getNextAssigned(doc.id,d,state.schedule);
       if(!nxt) continue;
-      const end=getShiftEndTime(sh,d), start=getShiftStart(nxt.shift,nxt.date);
+      const end=getShiftEndTime(sh,d,doc.id), start=getShiftStart(nxt.shift,nxt.date,doc.id);
       const gap=hoursBetween(end.date,end.hour,start.date,start.hour);
       if(gap>=0 && gap<LABOR_MIN_SHIFT_GAP){
-        warns.push(`⚠ ${doc.name}：${d.slice(5)} ${sh}班 接 ${nxt.date.slice(5)} ${nxt.shift}班，間隔僅 ${gap} 小時（低於 ${LABOR_MIN_SHIFT_GAP} 小時）`);
+        warns.push(`⚠ ${doc.name}：${d.slice(5)} ${shiftDisp(sh,doc.id,d)}班 接 ${nxt.date.slice(5)} ${shiftDisp(nxt.shift,doc.id,nxt.date)}班，間隔僅 ${gap} 小時（低於 ${LABOR_MIN_SHIFT_GAP} 小時）`);
         gapFlagged=true;
       }
     }
@@ -5148,7 +5218,7 @@ function prevMonthEndCode(nurseId,y,m){
     if(isAssignedThatDay(nurseId,cur,state.schedule)){ count++; cur=addDays(cur,-1); }
     else break;
   }
-  return `${count}${lastShift}`;
+  return `${count}${lastShift==='X'?'自訂':lastShift}`;
 }
 // 每日實際時數手動調整(部分請假/整班請休等，與班別指派互相獨立)。
 // 未調整時回傳 null，由呼叫端自行決定預設時數(有班8小時、無班0小時)。
@@ -5172,6 +5242,7 @@ function hoursOnDate(nurseId,dateStr){
   if(adj!==null) return adj;
   const sh=shiftOfNurseOnDate(nurseId,dateStr);
   if(!sh) return 0;
+  if(sh==='X'){ const ct=customTimeOf(dateStr,nurseId); return ct?ct.hours:8; } // 自訂時段照實際時間
   return SPECIAL_SHIFTS.includes(sh)?12:8;
 }
 function calcNurseTotalHours(nurseId,dates){
@@ -5271,9 +5342,9 @@ function renderMasterGrid(){
       const manualTitle=isManual?'手動鎖定(自動排班不會更改；雙擊解除鎖定)；':'';
       const roleWarnTitle=roleMismatch?`⚠ ${doc.name}(${LEVEL_LABEL[doc.prefs.level]||doc.prefs.level})不符合「${roleHere}」的階級要求；`:'';
       return `<td class="${cellClass}" style="padding:0;position:relative">
-        <input type="text" maxlength="5" value="${sh||''}" placeholder="OFF"
+        <input type="text" maxlength="11" value="${escAttr(shiftDisp(sh,doc.id,d))}" placeholder="OFF"
           style="width:100%;min-width:32px;border:none;background:transparent;text-align:center;font:inherit;font-weight:700;color:inherit;padding:2px 0"
-          oninput="this.dataset.dirty='1'" onblur="if(this.dataset.dirty){this.dataset.dirty='';updateMasterCell('${doc.id}','${d}',this.value);}" onkeydown="if(event.key==='Enter')this.blur()" ondblclick="unlockManualCell('${doc.id}','${d}')" title="${roleWarnTitle}${manualTitle}輸入 D/E/N 指派班別；留空代表OFF；輸入數字(如6.5、0)調整當天實際時數(不影響班別)；輸入班別+時數(如D2)可一次指派並批修時數">${adj!==null?`<div style="font-size:8px;color:#e65100;font-weight:700;line-height:1;padding-bottom:2px">${adj}h</div>`:''}${isManual?`<span style="position:absolute;top:1px;right:1px;font-size:7px;line-height:1;color:#6a1b9a">✋</span>`:''}${roleMismatch?`<span style="position:absolute;top:1px;left:1px;font-size:7px;line-height:1;color:#c0392b">❗</span>`:''}
+          oninput="this.dataset.dirty='1'" onblur="if(this.dataset.dirty){this.dataset.dirty='';updateMasterCell('${doc.id}','${d}',this.value);}" onkeydown="if(event.key==='Enter')this.blur()" ondblclick="unlockManualCell('${doc.id}','${d}')" title="${roleWarnTitle}${manualTitle}輸入 D/E/N 指派班別；輸入時間(如 8-20、12-20、20-08)排自訂時段班；留空代表OFF；輸入數字(如6.5、0)調整當天實際時數(不影響班別)；輸入班別+時數(如D2)可一次指派並批修時數">${adj!==null?`<div style="font-size:8px;color:#e65100;font-weight:700;line-height:1;padding-bottom:2px">${adj}h</div>`:''}${isManual?`<span style="position:absolute;top:1px;right:1px;font-size:7px;line-height:1;color:#6a1b9a">✋</span>`:''}${roleMismatch?`<span style="position:absolute;top:1px;left:1px;font-size:7px;line-height:1;color:#c0392b">❗</span>`:''}
       </td>`;
     }).join('');
     const offCount=doc.type==='full'?Math.max(0,empDays-den-manualDays):0; // 放假數＝在職日 − 一般班 − 行政/特班(H算上班)
@@ -5284,7 +5355,7 @@ function renderMasterGrid(){
     if(prevCode==='OFF') prevTitle='上個月月底排班：最後一天休假';
     else if(prevCode){ const mch=prevCode.match(/^(\d+)(\D+)$/); if(mch) prevTitle=`上個月月底排班：最後連${mch[1]}天上班，最後一天為${mch[2]}班`; }
     const prevBadge=prevCode?`<span style="font-size:9px;color:#888;font-weight:400;margin-left:4px" title="${prevTitle}">[${prevCode}]</span>`:'';
-    return `<tr class="${rowSel?'mg-row-active':''}"><td class="${nmClass}" onclick="mgSelectNurse('${doc.id}')" style="cursor:pointer" title="${nmTitle}"><span class="color-dot" style="background:${doc.color}"></span> ${doc.name}${doc.type==='head'?'(管理)':''}${prevBadge}</td>${cells}${shCell('D')}${shCell('E')}${shCell('N')}<td><strong>${doc.type==='full'?total:'-'}</strong>${doc.type==='full'&&manualDays>0?`<span style="font-size:9px;color:#78909c" title="行政班H/特班D12,N12 共${manualDays}天(不計入總班數，但算上班日)">+${manualDays}行</span>`:''}</td><td>${doc.type==='full'?offCount:'-'}</td><td>${doc.type==='full'?holCount:'-'}</td><td>${doc.type==='full'?holOff:'-'}</td><td>${doc.type==='full'?hourTotal:'-'}h</td></tr>`;
+    return `<tr class="${rowSel?'mg-row-active':''}"><td class="${nmClass}" onclick="mgSelectNurse('${doc.id}')" style="cursor:pointer" title="${nmTitle}"><span class="color-dot" style="background:${doc.color}"></span> ${doc.name}${doc.type==='head'?'(管理)':''}${prevBadge}</td>${cells}${shCell('D')}${shCell('E')}${shCell('N')}<td><strong>${doc.type==='full'?total:'-'}</strong>${doc.type==='full'&&manualDays>0?`<span style="font-size:9px;color:#78909c" title="行政班H/特班D12,N12/自訂時段 共${manualDays}天(不計入總班數，但算上班日)">+${manualDays}行</span>`:''}</td><td>${doc.type==='full'?offCount:'-'}</td><td>${doc.type==='full'?holCount:'-'}</td><td>${doc.type==='full'?holOff:'-'}</td><td>${doc.type==='full'?hourTotal:'-'}h</td></tr>`;
   }).join('');
   document.getElementById('master-tbody').innerHTML=noteRow+rows;
   // 工作總表與月班總表是同一份資料的兩種檢視：所有資料異動流程都會重繪月班總表，
@@ -5375,6 +5446,7 @@ function updateWorkCell(nurseId,dateStr,rawVal){
 function workShiftClass(sh){
   if(!sh) return 'wk-OFF';
   if(sh==='H') return 'wk-H';
+  if(sh==='X') return 'wk-X';
   if(SPECIAL_SHIFTS.includes(sh)) return 'wk-S';
   return 'wk-'+sh;
 }
@@ -5385,7 +5457,7 @@ let _wkHiShift=null; // 上方「底色」被點選 → 反白該班別(D/E/N/H/
 function wkHiPos(role){ _wkHiShift=null; _wkHiPos=(_wkHiPos===role)?null:role; renderWorkGrid(); }
 function wkHiShift(key){ _wkHiPos=null; _wkHiShift=(_wkHiShift===key)?null:key; renderWorkGrid(); }
 // 某格的班別反白鍵：OFF/H/特班(S)/D/E/N
-function wkShiftKeyOf(sh){ return !sh?'OFF':(sh==='H'?'H':(SPECIAL_SHIFTS.includes(sh)?'S':sh)); }
+function wkShiftKeyOf(sh){ return !sh?'OFF':(sh==='H'?'H':(sh==='X'?'X':(SPECIAL_SHIFTS.includes(sh)?'S':sh))); }
 function wkSelectNurse(nurseId){
   _wkSelNurse=(_wkSelNurse===nurseId)?null:nurseId; _wkSelDate=null;
   renderWorkGrid();
@@ -5454,7 +5526,7 @@ function renderWorkGrid(){
       const hiSh=_wkHiShift&&wkShiftKeyOf(sh)===_wkHiShift?' wk-hishift':''; // 上方點選的底色 → 反白
       if(!sh) return `<td class="wk wk-OFF${extra}${hiSh}">OFF</td>`;
       if(!SHIFTS.includes(sh)) // H / D12 / N12 沒有位置概念，直接顯示班別代號、不可編輯
-        return `<td class="wk ${workShiftClass(sh)}${extra}${hiSh}" title="${d.slice(5)} ${sh}班">${sh}</td>`;
+        return `<td class="wk ${workShiftClass(sh)}${extra}${hiSh}" title="${d.slice(5)} ${sh==='X'?'自訂時段 '+shiftDisp(sh,doc.id,d):sh+'班'}">${shiftDisp(sh,doc.id,d)}</td>`;
       const role=roleOfNurseOnDate(doc.id,d,sh);
       const code=role?(ROLE_ABBR[role]||role):sh;
       // 階級不符警示(與月班總表同一套判定)
@@ -5479,7 +5551,7 @@ function renderWorkGrid(){
     return `<tr class="${rowSel?'wk-row-active':''}">`
       +`<td class="${nmClass}" onclick="wkSelectNurse('${doc.id}')" title="${nmTitle}"><span class="color-dot" style="background:${doc.color}"></span> ${doc.name}${doc.type==='head'?'(管理)':''}</td>`
       +cells+roleSums
-      +`<td class="wk-sum wk-sep">${doc.type==='full'?total:'-'}${doc.type==='full'&&manualDays>0?`<span style="font-size:8px;color:#78909c" title="行政班H/特班D12,N12 共${manualDays}天(不計入總班數，但算上班日)">+${manualDays}行</span>`:''}</td>`
+      +`<td class="wk-sum wk-sep">${doc.type==='full'?total:'-'}${doc.type==='full'&&manualDays>0?`<span style="font-size:8px;color:#78909c" title="行政班H/特班D12,N12/自訂時段 共${manualDays}天(不計入總班數，但算上班日)">+${manualDays}行</span>`:''}</td>`
       +`<td class="wk-sum">${doc.type==='full'?offCount:'-'}</td>`
       +`<td class="wk-sum">${doc.type==='full'?holWork:'-'}</td></tr>`;
   }).join('');
@@ -5564,8 +5636,8 @@ function unlockManualCell(nurseId,dateStr){
   }
   pushUndo();
   const sh=shiftOfNurseOnDate(nurseId,dateStr);
-  if(sh&&SPECIAL_SHIFTS.includes(sh)){
-    showToast('D12/N12特班本身即手動排列，不適用此鎖定','warn');
+  if(sh&&(SPECIAL_SHIFTS.includes(sh)||sh==='X')){
+    showToast(sh==='X'?'自訂時段班本身即手動排列，自動排班不會更動，不需鎖定':'D12/N12特班本身即手動排列，不適用此鎖定','warn');
     return;
   }
   if(sh&&SHIFTS.includes(sh)) setManualWorkPin(nurseId,dateStr,sh);
@@ -5711,6 +5783,15 @@ function updateMasterCell(nurseId,dateStr,rawVal){
   // 特殊班代號本身帶數字，排除在外、走原本的班別指派邏輯。
   let forcedHour=null;
   let val=raw.toUpperCase();
+  // 自訂時段班：直接輸入時間(如 8-20、12-20、20-08)，像醫師排班一樣自己填。
+  let xLabel=null;
+  const ctIn=parseCustomTime(raw);
+  if(ctIn){ val='X'; xLabel=ctIn.label; }
+  else if(/^[\d０-９].*[-~～－—到至]/.test(raw)||val==='X'){
+    showToast('自訂時段請輸入像 8-20、12-20、20-08 這樣的時間(結束早於開始＝跨到隔天)','warn');
+    renderMasterGrid();
+    return;
+  }
   if(!SPECIAL_SHIFTS.includes(val)){
     const comboMatch=val.match(/^([DEN])(\d+(?:\.\d+)?)$/);
     if(comboMatch){
@@ -5725,7 +5806,7 @@ function updateMasterCell(nurseId,dateStr,rawVal){
     }
   }
   if(val&&!SHIFTS.includes(val)&&!MANUAL_SHIFTS.includes(val)){
-    showToast('請輸入 D、E、N、D12、N12、H(行政班)、時數數字(如6.5)、班別+批修時數(如D2、E0)，或留空(代表OFF)','warn');
+    showToast('請輸入 D、E、N、D12、N12、H(行政班)、時間(如12-20)、時數數字(如6.5)、班別+批修時數(如D2、E0)，或留空(代表OFF)','warn');
     renderMasterGrid();
     return;
   }
@@ -5760,6 +5841,7 @@ function updateMasterCell(nurseId,dateStr,rawVal){
     const idx=(ds[sh]||[]).indexOf(nurseId);
     if(idx>=0) ds[sh].splice(idx,1);
   }
+  if(ds.xt) delete ds.xt[nurseId];
   if(val&&SHIFTS.includes(val)){
     const arr=ds[val];
     let idx=arr.indexOf(null);
@@ -5772,7 +5854,8 @@ function updateMasterCell(nurseId,dateStr,rawVal){
     if(wasLocked) setManualWorkPin(nurseId,dateStr,val,true);
   } else if(val&&MANUAL_SHIFTS.includes(val)){
     if(!ds[val]) ds[val]=[];
-    ds[val].push(nurseId); // D12/N12/H 無固定格數，直接附加(手動排列)
+    ds[val].push(nurseId); // D12/N12/H/自訂時段 無固定格數，直接附加(手動排列)
+    if(val==='X'){ if(!ds.xt) ds.xt={}; ds.xt[nurseId]=xLabel; }
     if(wasLocked) clearManualPin(nurseId,dateStr,true); // 改為特班/行政班，一般班鎖定不再適用(使用者已於上方確認)
   } else {
     if(wasLocked) setManualOffPin(nurseId,dateStr,true);
@@ -5783,7 +5866,7 @@ function updateMasterCell(nurseId,dateStr,rawVal){
   renderMasterGrid();
   renderCalendar();
   renderPRList();
-  showToast(forcedHour!==null?`✅ ${dateStr} 已指派${val}班，時數批修為${forcedHour}小時`:`✅ ${dateStr} 已更新`);
+  showToast(forcedHour!==null?`✅ ${dateStr} 已指派${val}班，時數批修為${forcedHour}小時`:(xLabel?`✅ ${dateStr} 已排自訂時段 ${xLabel}（${ctIn.hours}小時）`:`✅ ${dateStr} 已更新`));
 }
 
 // ============================================================
@@ -6338,7 +6421,7 @@ async function exportShiftTable(){
         if(!isEmployedOnDate(doc.id,d)) return;       // 未在職留白
         const sh=shiftOfNurseOnDate(doc.id,d);
         if(!sh&&doc.type!=='full') return;            // 護理長/支援不由本系統排班，整列留白供手填
-        vals.set(`${colLetter(TPL_FIRST_COL+i)}${row}`,tplShiftCode(sh,offBlocked(doc.id,d)));
+        vals.set(`${colLetter(TPL_FIRST_COL+i)}${row}`,sh==='X'?shiftDisp(sh,doc.id,d):tplShiftCode(sh,offBlocked(doc.id,d)));
       });
     };
     const overflow=[];
@@ -6375,7 +6458,7 @@ function hexToARGB(hex){ return 'FF'+(hex||'#000000').replace('#','').toUpperCas
 const XLSX_FILL={
   D:{fg:'FFFFF8E1',font:'FFE65100'}, E:{fg:'FFE3F2FD',font:'FF1565C0'},
   N:{fg:'FFF3E5F5',font:'FF6A1B9A'}, OFF:{fg:'FFFDECEA',font:'FFC0392B'},
-  D12:{fg:'FFFFE0B2',font:'FFE65100'}, N12:{fg:'FFFFE0B2',font:'FFE65100'}, H:{fg:'FFECEFF1',font:'FF37474F'},
+  D12:{fg:'FFFFE0B2',font:'FFE65100'}, N12:{fg:'FFFFE0B2',font:'FFE65100'}, H:{fg:'FFECEFF1',font:'FF37474F'}, X:{fg:'FFE0F2F1',font:'FF00695C'},
   NA:{fg:'FFE0E0E0',font:'FFAAAAAA'}, HOL_HEAD:{fg:'FFC0392B',font:'FFFFFFFF'},
   PRELEAVE:{fg:'FFFFE0B2',font:'FFE65100'}
 };
@@ -6424,7 +6507,7 @@ async function exportExcel(){
       if(!isEmployedOnDate(doc.id,d)){ rowVals.push('－'); continue; }
       empDays++;
       const sh=shiftOfNurseOnDate(doc.id,d);
-      if(sh){ if(SHIFTS.includes(sh)){den++; if(shiftCnt[sh]!==undefined)shiftCnt[sh]++; if(isHoliday(d)) holCount++;} else manualDays++; rowVals.push(sh); }
+      if(sh){ if(SHIFTS.includes(sh)){den++; if(shiftCnt[sh]!==undefined)shiftCnt[sh]++; if(isHoliday(d)) holCount++;} else manualDays++; rowVals.push(shiftDisp(sh,doc.id,d)); }
       else{ if(isHoliday(d)) holOff++; rowVals.push(offBlocked(doc.id,d)?'OFF':'off'); } // 預假=大寫OFF、一般休假=小寫off
     }
     const offCount=doc.type==='full'?Math.max(0,empDays-den-manualDays):'';
@@ -6438,6 +6521,7 @@ async function exportExcel(){
       if(colNumber>1&&colNumber<=1+dates.length){
         const v=cell.value;
         if(v==='D'||v==='E'||v==='N'||v==='D12'||v==='N12'||v==='H') xlsxFillFont(cell,XLSX_FILL[v]);
+        else if(typeof v==='string'&&parseCustomTime(v)){ xlsxFillFont(cell,XLSX_FILL.X); cell.font={...cell.font,size:8}; } // 自訂時段
         else if(v==='OFF') xlsxFillFont(cell,XLSX_FILL.PRELEAVE); // 預假(大寫)
         else if(v==='off') xlsxFillFont(cell,XLSX_FILL.OFF);       // 一般休假(小寫)
         else if(v==='－') xlsxFillFont(cell,XLSX_FILL.NA);
@@ -6481,7 +6565,7 @@ async function exportExcel(){
   // ---- 分頁3：工作總表(位置代號＋班別底色，與畫面一致) ----
   const ws3=wb.addWorksheet(`工作總表_${y}${String(m+1).padStart(2,'0')}`,{views:[{state:'frozen',xSplit:1,ySplit:1}]});
   const WK_FILL={D:{fg:'FFFFE9A3',font:'FF8A4B00'},E:{fg:'FFC9E2FB',font:'FF0D47A1'},N:{fg:'FFE2C9F0',font:'FF4A148C'},
-    H:{fg:'FFCFD8DC',font:'FF263238'},S:{fg:'FFFFC27A',font:'FF8A3B00'},OFF:{fg:'FFF4F6F7',font:'FFB8BEC2'},NA:{fg:'FFD5D8DA',font:'FF8E9799'}};
+    H:{fg:'FFCFD8DC',font:'FF263238'},S:{fg:'FFFFC27A',font:'FF8A3B00'},X:{fg:'FFB2DFDB',font:'FF004D40'},OFF:{fg:'FFF4F6F7',font:'FFB8BEC2'},NA:{fg:'FFD5D8DA',font:'FF8E9799'}};
   const header3=['護理師',...dates.map(d=>`${parseInt(d.slice(-2))}(${dowNames[getDOW(d)]})`),
     ...WORK_ROLE_CODES.map(r=>ROLE_ABBR[r]),'總班數','放假數','假日班'];
   const hRow3=ws3.addRow(header3);
@@ -6510,7 +6594,7 @@ async function exportExcel(){
         const role=roleOfNurseOnDate(doc.id,d,sh);
         if(role){ code=ROLE_ABBR[role]||role; if(cnt[role]!==undefined) cnt[role]++; }
         cellShift.push(sh);
-      } else cellShift.push(sh==='H'?'H':'S');
+      } else { cellShift.push(sh==='H'?'H':(sh==='X'?'X':'S')); code=shiftDisp(sh,doc.id,d); }
       rowVals.push(code);
     }
     rowVals.push(...WORK_ROLE_CODES.map(r=>doc.type==='full'&&cnt[r]?cnt[r]:'-'));
@@ -6557,7 +6641,7 @@ async function exportExcel(){
     if(cur>0) runs.push(cur);
     s.consecMax=runs.length?Math.max(...runs):0;
   }
-  const header4=['護理師','D班數','E班數','N班數','D12/N12','H班數','總班數','總時數','A1天數','假日班數','轉班次','最長連班'];
+  const header4=['護理師','D班數','E班數','N班數','D12/N12/自訂','H班數','總班數','總時數','A1天數','假日班數','轉班次','最長連班'];
   const hRow4=ws4.addRow(header4);
   hRow4.eachCell(cell=>{ cell.font={bold:true}; cell.alignment={horizontal:'center',vertical:'middle'}; cell.border=allBorders; cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFF0F2F5'}}; });
   ws4.getColumn(1).width=14;
@@ -6599,9 +6683,9 @@ function generatePDF(){
   // 假日班別的底色需與平日班別不同(方便一眼辨識)，但字的顏色維持跟平日一樣(不因假日改變)。
   // 因此不能單純疊加「假日底色」再蓋上「班別底色」(inline style同屬性後者會直接覆蓋前者，
   // 假日底色等於白疊，之前就是這樣才會看不出來)，改為底色與字色分開組合。
-  const SHIFT_COLOR={D:'#e65100',E:'#1565c0',N:'#6a1b9a',D12:'#e65100',N12:'#e65100',H:'#37474f'};
-  const SHIFT_BG={D:'#fff8e1',E:'#e3f2fd',N:'#f3e5f5',D12:'#ffe0b2',N12:'#ffe0b2',H:'#eceff1'};
-  const SHIFT_BG_HOL={D:'#ffcc80',E:'#90caf9',N:'#ce93d8',D12:'#ffb74d',N12:'#ffb74d',H:'#cfd8dc'};
+  const SHIFT_COLOR={D:'#e65100',E:'#1565c0',N:'#6a1b9a',D12:'#e65100',N12:'#e65100',H:'#37474f',X:'#00695c'};
+  const SHIFT_BG={D:'#fff8e1',E:'#e3f2fd',N:'#f3e5f5',D12:'#ffe0b2',N12:'#ffe0b2',H:'#eceff1',X:'#e0f2f1'};
+  const SHIFT_BG_HOL={D:'#ffcc80',E:'#90caf9',N:'#ce93d8',D12:'#ffb74d',N12:'#ffb74d',H:'#cfd8dc',X:'#b2dfdb'};
   const mgRows=sortedRoster(y,m).map(doc=>{
     let den=0, manualDays=0, holCount=0, empDays=0, holOff=0;
     const shiftCnt={D:0,E:0,N:0};
@@ -6614,7 +6698,7 @@ function generatePDF(){
       const sh=shiftOfNurseOnDate(doc.id,d);
       const adj=getHourAdjust(doc.id,d);
       const adjBadge=adj!==null?`<div style="font-size:7px;font-weight:700;color:#e65100">${adj}h</div>`:'';
-      if(sh){ if(SHIFTS.includes(sh)){den++; if(shiftCnt[sh]!==undefined)shiftCnt[sh]++; if(wknd) holCount++;} else manualDays++; const bg=wknd?SHIFT_BG_HOL[sh]:SHIFT_BG[sh]; return `<td style="background:${bg};color:${SHIFT_COLOR[sh]};font-weight:700">${sh}${adjBadge}</td>`; }
+      if(sh){ if(SHIFTS.includes(sh)){den++; if(shiftCnt[sh]!==undefined)shiftCnt[sh]++; if(wknd) holCount++;} else manualDays++; const bg=wknd?SHIFT_BG_HOL[sh]:SHIFT_BG[sh]; return `<td style="background:${bg};color:${SHIFT_COLOR[sh]};font-weight:700${sh==='X'?';font-size:7px;letter-spacing:-.3px':''}">${shiftDisp(sh,doc.id,d)}${adjBadge}</td>`; }
       if(wknd) holOff++;
       const offReq=(state.preRequests[d]||[]).some(pr=>pr.docId===doc.id&&pr.type==='OFF');
       if(offReq) return `<td style="${holBg}background:#ffe0b2;color:#e65100;font-weight:700" title="預假">假${adjBadge}</td>`;
@@ -6652,6 +6736,13 @@ function generatePDF(){
         <span style="flex:1;font-size:7px;line-height:1.3;">${names}</span>
       </div>`;
     }
+    if((ds.X||[]).length){ // 自訂時段班
+      const xs=(ds.X||[]).map(nid=>`${shiftDisp('X',nid,d)} ${getDocName(nid)}`).join('、');
+      rows+=`<div style="display:flex;align-items:flex-start;gap:2px;margin-bottom:2px;">
+        <span style="width:13px;height:13px;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;border-radius:2px;flex-shrink:0;background:#e0f2f1;color:#00695c;border:1px solid #26a69a">自</span>
+        <span style="flex:1;font-size:7px;line-height:1.3;">${xs}</span>
+      </div>`;
+    }
     const note=(state.dayNotes&&state.dayNotes[d])||'';
     calCells+=`<div style="background:${bg};border:1px solid #ddd;border-radius:3px;padding:3px;min-height:110px;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
@@ -6665,8 +6756,8 @@ function generatePDF(){
   const calHTML=`<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:16px;">${wdHeaders}${calCells}</div>`;
 
   // --- 工作總表(位置代號) ---
-  const WK_PDF_BG={D:'#fff8e1',E:'#e3f2fd',N:'#f3e5f5',H:'#eceff1',S:'#ffe0b2'};
-  const WK_PDF_FG={D:'#8a4b00',E:'#0d47a1',N:'#4a148c',H:'#263238',S:'#8a3b00'};
+  const WK_PDF_BG={D:'#fff8e1',E:'#e3f2fd',N:'#f3e5f5',H:'#eceff1',S:'#ffe0b2',X:'#e0f2f1'};
+  const WK_PDF_FG={D:'#8a4b00',E:'#0d47a1',N:'#4a148c',H:'#263238',S:'#8a3b00',X:'#00695c'};
   let wkHead=`<tr><th>護理師</th>`+dates.map(d=>{
     const isHol=isHoliday(d);
     return `<th style="${isHol?'background:#fde8e8;':''}color:${isHol?'#c0392b':'inherit'};font-weight:700">${parseInt(d.slice(-2))}<br>${dowNames[getDOW(d)]}</th>`;
@@ -6685,7 +6776,7 @@ function generatePDF(){
       if(!isEmployedOnDate(doc.id,d)) return `<td style="background:#e0e0e0;color:#aaa">－</td>`;
       const sh=shiftOfNurseOnDate(doc.id,d);
       if(!sh){ offCount++; return `<td style="${wknd?'background:#fde8e8;':''}color:#ccc">OFF</td>`; }
-      let code=sh, key=sh==='H'?'H':(SPECIAL_SHIFTS.includes(sh)?'S':sh);
+      let code=shiftDisp(sh,doc.id,d), key=sh==='H'?'H':(sh==='X'?'X':(SPECIAL_SHIFTS.includes(sh)?'S':sh));
       if(SHIFTS.includes(sh)){
         total++; if(wknd) holWork++;
         const role=roleOfNurseOnDate(doc.id,d,sh);
@@ -6794,7 +6885,7 @@ function generatePDF(){
   </div>
   <div class="pb">
   <h2>四、統計報表</h2>
-  <table><thead><tr><th>護理師</th><th>D班數</th><th>E班數</th><th>N班數</th><th>D12/N12</th><th>H班數</th><th>總班數</th><th>總時數</th><th>A1天數</th><th>假日班數</th><th>轉班次</th><th>最長連班</th></tr></thead>
+  <table><thead><tr><th>護理師</th><th>D班數</th><th>E班數</th><th>N班數</th><th>D12/N12/自訂</th><th>H班數</th><th>總班數</th><th>總時數</th><th>A1天數</th><th>假日班數</th><th>轉班次</th><th>最長連班</th></tr></thead>
   <tbody>${statsRows}</tbody></table>
   </div>
   <div class="pb">
